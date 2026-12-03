@@ -1,0 +1,17 @@
+# Build & packaging outputs
+build/
+dist/
+*.dll
+*.exe
+*.zip
+*.7z
+*.nupkg
+
+# Python caches
+__pycache__/
+*.pyc
+.venv/
+
+# OS / IDE
+.DS_Store
+Thumbs.db

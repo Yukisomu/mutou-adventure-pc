@@ -57,6 +57,52 @@
 
 ---
 
+## 源码结构与构建说明
+
+本仓库包含 PC 移植版全部原创补丁源码、IL 字节码注入器与资产修补/打包工具链（不含受版权保护的原版游戏二进制与大体积资源文件）：
+
+```text
+├── src/
+│   └── MutouPCPort.cs              # PC 运行时核心补丁（桌面端默认配置、F11 全屏、商店全解锁、跨地图资产统一、纯净瘦身、二件套组合技能与持久化）
+├── patcher/
+│   ├── PatchAssembly.cs            # Stage 1：商店全解锁、跨地图动物/车辆修复、换装开局修复挂钩
+│   ├── PatchAssemblyV2.cs          # Stage 2：服装/成就/无用 UI 与安卓渠道弹窗清理挂钩
+│   ├── PatchAssemblyV3.cs          # Stage 3：二件套组合技能与商店描述挂钩
+│   └── PatchAssemblyV4.cs          # Stage 4：ItemManager.Load 读档持久化挂钩
+├── tools/
+│   ├── build.ps1                   # 一键编译 MutouPCPort.dll 并按阶段执行 Mono.Cecil 注入
+│   ├── fetch_cecil.py              # 自动从 NuGet 拉取 Mono.Cecil 0.11.5
+│   ├── build_mutsumi_scarfs.py     # 若叶睦剪影围巾图标合成预览
+│   ├── inject_mutsumi_scarfs.py    # 将重绘后的 13 款围巾贴图写回 Unity 资产
+│   ├── patch_level0.py             # 启动画面 level0 署名与底部动物队列位置修补
+│   └── pack_release.py             # 7-Zip 双格式发布包（自解压 .exe + 标准 .zip）打包与校验
+├── assets/
+│   └── mutsumi_silhouette.jpg      # 若叶睦 Q 版滑雪剪影原图（用于重绘商店围巾图标）
+└── docs/
+    └── 操作与配置说明.txt           # 随绿色版分发的 PC 操作说明
+```
+
+### 从源码编译与注入
+
+1. 环境要求：Windows 自带 `.NET Framework 4.0`（`csc.exe`，无需额外安装 .NET SDK）与 Python 3（资产修补脚本需 `UnityPy`、`Pillow`、`numpy`）。
+2. 将游戏绿色版目录准备好后，执行一键编译与注入脚本：
+
+```powershell
+pwsh -NoProfile -File "tools/build.ps1" -GameDir "你的路径\睦头大冒险_PC版"
+```
+
+3. 如需重绘启动画面署名或重新打包发布包：
+
+```powershell
+# 修补 level0 启动署名
+uv run --with UnityPy python tools/patch_level0.py --game-dir "你的路径\睦头大冒险_PC版"
+
+# 打包双格式发布包（需本机安装 7-Zip）
+uv run --with Pillow python tools/pack_release.py --game-dir "你的路径\睦头大冒险_PC版" --out-dir dist
+```
+
+---
+
 ## 致谢与声明
 
 - **原作《滑雪大冒险》**：Brendan Watts & Shawn Eustace
